@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+
 /**
  * Checks that package dependencies use exact versions.
  *
@@ -8,8 +9,8 @@
  * source code in the file LICENSE.
  */
 
-import path from "node:path";
 import { readFile } from "node:fs/promises";
+import path from "node:path";
 
 const rootDirectory = path.join(import.meta.dirname, "../..");
 const packageFile = process.argv[2] ?? path.join(rootDirectory, "package.json");

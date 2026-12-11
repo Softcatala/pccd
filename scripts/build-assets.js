@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+
 /**
  * Minifies the assets.
  *
@@ -8,13 +9,11 @@
  * source code in the file LICENSE.
  */
 
-/* eslint-disable no-bitwise -- lightningcss requires bitshift format */
-
-import * as esbuild from "esbuild";
-import { Features, bundle } from "lightningcss";
-import { optimize } from "svgo";
-import { copyFile, readFile, readdir, stat, writeFile } from "node:fs/promises";
+import { copyFile, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
+import * as esbuild from "esbuild";
+import { bundle, Features } from "lightningcss";
+import { optimize } from "svgo";
 
 const rootDirectory = path.join(import.meta.dirname, "..");
 const JSON_INDENT = 2;
@@ -105,7 +104,7 @@ const optimizeSVGs = async () => {
   for (const file of svgFiles) {
     const filePath = path.join(imagesDirectory, file);
     const input = await readFile(filePath, "utf8");
-    const { data } = optimize(input, { path: filePath, multipass: true, js2svg: { eol: "lf" } });
+    const { data } = optimize(input, { path: filePath, multipass: true });
 
     if (data !== input) {
       await writeFile(filePath, data);

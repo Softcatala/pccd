@@ -1,7 +1,7 @@
-import { chromium } from "@playwright/test";
+import { writeFile } from "node:fs/promises";
 
 import path from "node:path";
-import { writeFile } from "node:fs/promises";
+import { chromium } from "@playwright/test";
 
 import data from "../../data/playwright/data.json" with { type: "json" };
 

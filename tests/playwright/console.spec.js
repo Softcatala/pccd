@@ -23,8 +23,6 @@ test.describe("Console errors", () => {
 
       await page.goto(url);
 
-      await page.waitForTimeout(500);
-
       expect(errors, `Found console errors or exceptions on ${url}:\n${errors.join("\n")}`).toEqual([]);
     });
   }

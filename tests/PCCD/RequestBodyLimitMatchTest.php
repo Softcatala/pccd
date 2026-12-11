@@ -12,69 +12,36 @@
 
 namespace PCCD;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @internal
- *
- * @coversNothing
- */
+/** @internal */
+#[CoversNothing]
 final class RequestBodyLimitMatchTest extends TestCase
 {
     private const int EXPECTED_LIMIT_BYTES = 1024;
 
-    public function testRequestBodyLimitsMatch(): void
+    #[DataProvider('provideRequestBodyLimitCases')]
+    public function testRequestBodyLimit(string $file, string $pattern): void
     {
-        $limits = [
-            'Apache' => $this->getApacheLimit(),
-            'FrankenPHP' => $this->getCaddyLimit(),
-            'Nginx' => $this->getNginxLimit(),
-            'PHP post_max_size' => $this->getPhpLimit(),
-        ];
+        $content = file_get_contents(__DIR__ . '/../../.docker/' . $file);
+        self::assertIsString($content, "Could not read {$file}");
+        self::assertSame(1, preg_match($pattern, $content, $matches), "Could not find the request body limit in {$file}");
 
-        foreach ($limits as $server => $limit) {
-            self::assertSame(
-                self::EXPECTED_LIMIT_BYTES,
-                $limit,
-                "{$server} request body limit should be " . self::EXPECTED_LIMIT_BYTES . ' bytes'
-            );
-        }
+        $limit = ini_parse_quantity(rtrim($matches[1], 'bB'));
+        self::assertSame(self::EXPECTED_LIMIT_BYTES, $limit, "Unexpected request body limit in {$file}");
     }
 
-    private function getApacheLimit(): int
+    /** @return iterable<string, array{string, string}> */
+    public static function provideRequestBodyLimitCases(): iterable
     {
-        $content = file_get_contents(__DIR__ . '/../../.docker/apache/vhost.conf');
-        preg_match('/^\s*LimitRequestBody\s+(\S+)\s*$/m', $content, $matches);
+        yield 'Apache' => ['apache/vhost.conf', '/^\s*LimitRequestBody\s+(\S+)\s*$/m'];
 
-        return $this->toBytes($matches[1] ?? '');
-    }
+        yield 'FrankenPHP' => ['frankenphp/Caddyfile', '/request_body\s*\{[^}]*\bmax_size\s+(\S+)/s'];
 
-    private function getNginxLimit(): int
-    {
-        $content = file_get_contents(__DIR__ . '/../../.docker/nginx/default.conf');
-        preg_match('/^\s*client_max_body_size\s+(\S+);/m', $content, $matches);
+        yield 'Nginx' => ['nginx/default.conf', '/^\s*client_max_body_size\s+(\S+);/m'];
 
-        return $this->toBytes($matches[1] ?? '');
-    }
-
-    private function getCaddyLimit(): int
-    {
-        $content = file_get_contents(__DIR__ . '/../../.docker/frankenphp/Caddyfile');
-        preg_match('/request_body\s*\{[^}]*\bmax_size\s+(\S+)/s', $content, $matches);
-
-        return $this->toBytes($matches[1] ?? '');
-    }
-
-    private function getPhpLimit(): int
-    {
-        $content = file_get_contents(__DIR__ . '/../../.docker/php/custom.ini');
-        preg_match('/^\s*post_max_size\s*=\s*(\S+)/m', $content, $matches);
-
-        return $this->toBytes($matches[1] ?? '');
-    }
-
-    private function toBytes(string $value): int
-    {
-        return ini_parse_quantity(rtrim(trim($value), 'bB'));
+        yield 'PHP post_max_size' => ['php/custom.ini', '/^\s*post_max_size\s*=\s*(\S+)/m'];
     }
 }

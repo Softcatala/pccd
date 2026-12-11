@@ -17,7 +17,6 @@ window.addEventListener = function (event, listener, options) {
   }
 };
 
-// eslint-disable-next-line no-new -- DataTable constructor has side effects
 new DataTable("#fonts", {
   labels: {
     noResults: "No s'ha trobat cap resultat",

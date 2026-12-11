@@ -21,7 +21,6 @@ function stats_cerques(): void
 
     if (function_exists('apcu_enabled') && apcu_enabled()) {
         $records = [];
-        $records_assoc = [];
         $word_count_stats = [];
         foreach (new APCUIterator('/^' . preg_quote(CACHE_KEY_PREFIX . 'search_count:', '/') . '/') as $entry) {
             if (!is_array($entry)) {
@@ -60,9 +59,6 @@ function stats_cerques(): void
             $word_count_stats[$words]++;
 
             $records[$key] = $entry['value'];
-            $records_assoc[$key] = [
-                'results' => $entry['value'],
-            ];
         }
 
         // Sort by number of records.
@@ -82,7 +78,7 @@ function stats_cerques(): void
         echo '<script src="/admin/js/chart.min.js"></script>';
 
         echo '<h3>Cerques per nombre de resultats</h3>';
-        $grouped_data = group_data_stats($records_assoc, 'results');
+        $grouped_data = group_data_stats($records);
         echo get_chart('bar', $grouped_data, 'cerques', x_title: 'Nombre de resultats', y_title: 'Nombre de cerques úniques', style: 'width:1000px;');
 
         echo '<h3>Cerques per longitud</h3>';

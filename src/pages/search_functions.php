@@ -92,12 +92,19 @@ function get_search_query_input_clean(): string
 }
 
 /**
+ * Returns whether the search is using a special mode.
+ */
+function is_hidden_search_mode(): bool
+{
+    return isset($_GET['font']) || isset($_GET['lloc']);
+}
+
+/**
  * Returns the pagination limit from query string.
  */
 function get_search_pagination_limit(): int
 {
-    if (isset($_GET['font'])) {
-        // If a specific font is requested, return all entries.
+    if (is_hidden_search_mode()) {
         return PAGINATION_ALL_RESULTS;
     }
 
@@ -263,7 +270,7 @@ function render_search_pager(int $current_page_number, int $page_count): string
         // Previous page button.
         $pager_items[] = render_search_pager_item(
             page_number: $current_page_number - 1,
-            text: '<svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M15.535 3.515 7.05 12l8.485 8.485 1.415-1.414L9.878 12l7.072-7.071z"/></svg> Anterior',
+            text: inline_svg('chevron-left') . ' Anterior',
             title: 'Pàgina anterior'
         );
 
@@ -315,7 +322,7 @@ function render_search_pager(int $current_page_number, int $page_count): string
         // Next page button.
         $pager_items[] = render_search_pager_item(
             page_number: $current_page_number + 1,
-            text: 'Següent <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M8.465 20.485 16.95 12 8.465 3.515 7.05 4.929 14.122 12 7.05 19.071z"/></svg>',
+            text: 'Següent ' . inline_svg('chevron-right'),
             title: 'Pàgina següent'
         );
     }
@@ -344,7 +351,11 @@ function number_needs_apostrophe(int $num): bool
  */
 function render_search_summary(int $offset, int $results_per_page, int $result_count, string $search_query): string
 {
-    $output = "S'ha trobat " . format_nombre($result_count) . ' paremiotipus per a la cerca <span class="text-monospace text-break">' . $search_query . '</span>.';
+    $output = "S'ha trobat " . format_nombre($result_count) . ' paremiotipus';
+    if ($search_query !== '') {
+        $output .= ' per a la cerca <span class="text-monospace text-break">' . $search_query . '</span>';
+    }
+    $output .= '.';
 
     if ($result_count <= $results_per_page) {
         return $output;
@@ -380,6 +391,9 @@ function build_search_sql_query(): array
     } elseif (isset($_GET['font']) && $_GET['font'] !== '' && is_string($_GET['font'])) {
         $arguments = [slug_to_name($_GET['font'])];
         $where_clause = ' WHERE `ID_FONT` = ?';
+    } elseif (isset($_GET['lloc']) && $_GET['lloc'] !== '' && is_string($_GET['lloc'])) {
+        $arguments = [slug_to_name($_GET['lloc'])];
+        $where_clause = ' WHERE `LLOC` = ?';
     } else {
         // SearchMode::CONTAINS (default) search mode uses full-text.
         $columns_to_search = '`PAREMIOTIPUS`';

@@ -21,6 +21,5 @@
   </projectFiles>
   <enableExtensions>
     <extension name="apcu" />
-    <extension name="pdo" />
   </enableExtensions>
 </psalm>

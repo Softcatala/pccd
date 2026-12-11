@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+
 /**
  * Checks for filenames that differ only by case.
  *

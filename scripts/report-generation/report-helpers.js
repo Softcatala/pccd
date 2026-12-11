@@ -13,6 +13,7 @@ const DIACRITICS_RE = /\p{M}/gu;
 const UNICODE_BLOCK_RE = /[\u0100-\u7fff]/g;
 const WORD_SPLIT_RE = /[a-z]+(?:['-][a-z]+)*'?/g;
 const NEWLINE_RE = /\r?\n/;
+const BLOCK_SEPARATOR_RE = /\n{2,}/;
 
 export const lines = (values) => (values.length === 0 ? "" : `${values.join("\n")}\n`);
 
@@ -30,7 +31,29 @@ export const getNewLinesContent = (previousContent, currentContent) => {
   return lines(currentContent.split(NEWLINE_RE).filter((line) => line !== "" && !previousLines.has(line)));
 };
 
-export const writeReportWithNewContent = async (filename, newFilename, contents) => {
+// For reports made of multi-line blocks (e.g. one pair of paremiotipus per
+// block), keep the whole block when any of its lines is new, so the new report
+// retains the context of each pair instead of repeating isolated lines.
+export const getNewBlocksContent = (previousContent, currentContent) => {
+  if (!currentContent) {
+    return "";
+  }
+
+  const previousLines = new Set(previousContent.split(NEWLINE_RE));
+  const newBlocks = currentContent
+    .split(BLOCK_SEPARATOR_RE)
+    .filter((block) => block !== "")
+    .filter((block) => block.split(NEWLINE_RE).some((line) => !previousLines.has(line)));
+
+  return lines(newBlocks.flatMap((block) => [...block.split(NEWLINE_RE), ""]));
+};
+
+export const writeReportWithNewContent = async (
+  filename,
+  newFilename,
+  contents,
+  getNewContent = getNewLinesContent,
+) => {
   const temporaryDirectory = await mkdtemp(path.join(reportDirectory, ".report-"));
   const temporaryReport = path.join(temporaryDirectory, filename);
   const reportPath = path.join(reportDirectory, filename);
@@ -44,7 +67,7 @@ export const writeReportWithNewContent = async (filename, newFilename, contents)
       throw error;
     });
 
-    await writeFile(path.join(reportDirectory, newFilename), getNewLinesContent(previousContent, contents));
+    await writeFile(path.join(reportDirectory, newFilename), getNewContent(previousContent, contents));
     await rename(temporaryReport, reportPath);
   } finally {
     await rm(temporaryDirectory, { recursive: true, force: true });

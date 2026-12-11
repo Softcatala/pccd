@@ -79,7 +79,7 @@ function test_fonts_sense_paremia(): void
     $output = '';
     foreach ($fonts as $identificador => $title) {
         if (!isset($fonts_modismes[$identificador])) {
-            $output .= '<a href="' . get_obra_url($identificador) . '">' . $title . '</a><br>';
+            $output .= '<a href="' . get_obra_url((string) $identificador) . '">' . $title . '</a><br>';
         }
     }
     if ($output === '') {

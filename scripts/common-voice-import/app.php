@@ -22,7 +22,7 @@ require __DIR__ . '/../../src/common.php';
 
 const CV_DIR = '../../tmp/cv/cv-corpus-14.0-2023-06-23/ca';
 
-// Read the TSV file amd split it into lines.
+// Read the TSV file and split it into lines.
 $lines = file(__DIR__ . '/' . CV_DIR . '/validated.tsv', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
 if ($lines === false) {
     fwrite(STDERR, "Could not read validated.tsv\n");
@@ -57,6 +57,8 @@ foreach ($lines as $i => $line) {
     } elseif (array_key_exists($sentence, $modismes_paremiotipus)) {
         $paremiotipus = $modismes_paremiotipus[$sentence];
     }
+
+    assert(is_string($paremiotipus));
 
     if ($paremiotipus === '') {
         continue;

@@ -312,14 +312,14 @@ final class PageRenderer
     private function renderMainContent(): string
     {
         if (!ob_start()) {
-            return_500_and_exit();
+            throw new RuntimeException('Failed to start output buffering.');
         }
 
         require __DIR__ . "/pages/{$this->name}.php";
         $main_content = ob_get_clean();
 
         if ($main_content === false) {
-            return_500_and_exit();
+            throw new RuntimeException('Failed to get buffered page content.');
         }
 
         return $main_content;
@@ -611,10 +611,13 @@ function get_cached_count(string $cache_key, string $query): int
  * The query parameter specifies a query selecting the key column first and the
  * value column second.
  *
- * @return array<string, string>
+ * The connection fetches string values. PHP may coerce numeric string keys to integers.
+ *
+ * @return array<array-key, string>
  */
 function get_cached_key_value_list(string $cache_key, string $query): array
 {
+    /** @var array<array-key, string> */
     return cache_get($cache_key, static fn (): array => db_query($query)->fetchAll(PDO::FETCH_KEY_PAIR));
 }
 
@@ -673,22 +676,18 @@ function get_db(): PDO
     $password = getenv('MYSQL_PASSWORD');
 
     if ($host === false || $db_name === false || $user === false || $password === false) {
-        return_500_and_exit();
+        throw new RuntimeException('Database environment variables are not set.');
     }
 
-    try {
-        $pdo = new PDO("mysql:host={$host};dbname={$db_name};charset=utf8mb4", $user, $password, [
-            Mysql::ATTR_MULTI_STATEMENTS => false,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            PDO::ATTR_EMULATE_PREPARES => false,
-            PDO::ATTR_ORACLE_NULLS => PDO::NULL_TO_STRING,
-            PDO::ATTR_STRINGIFY_FETCHES => true,
-        ]);
+    $pdo = new PDO("mysql:host={$host};dbname={$db_name};charset=utf8mb4", $user, $password, [
+        Mysql::ATTR_MULTI_STATEMENTS => false,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::ATTR_EMULATE_PREPARES => false,
+        PDO::ATTR_ORACLE_NULLS => PDO::NULL_TO_STRING,
+        PDO::ATTR_STRINGIFY_FETCHES => true,
+    ]);
 
-        return $pdo;
-    } catch (Exception) {
-        return_500_and_exit();
-    }
+    return $pdo;
 }
 
 /**
@@ -698,7 +697,7 @@ function db_prepare(string $query): PDOStatement
 {
     $stmt = get_db()->prepare($query);
     if ($stmt === false) {
-        return_500_and_exit();
+        throw new RuntimeException('Failed to prepare database statement.');
     }
 
     return $stmt;
@@ -711,10 +710,23 @@ function db_query(string $query): PDOStatement
 {
     $stmt = get_db()->query($query);
     if ($stmt === false) {
-        return_500_and_exit();
+        throw new RuntimeException('Failed to execute database query.');
     }
 
     return $stmt;
+}
+
+/**
+ * Executes a SQL query and returns the first column of every row.
+ *
+ * get_db() stringifies fetched values and converts NULL to an empty string.
+ *
+ * @return list<string>
+ */
+function db_query_and_fetch_column(string $query): array
+{
+    /** @var list<string> */
+    return db_query($query)->fetchAll(PDO::FETCH_COLUMN);
 }
 
 /**
@@ -947,7 +959,7 @@ function format_nombre(float|int|string $num, int $decimals = 0): string
  *
  * From the 00_EQUIVALENTS table, it returns `IDIOMA` values keyed by `CODI`.
  *
- * @return array<string, string> Array of language codes to language names.
+ * @return array<array-key, string> Array of language codes to language names.
  */
 function get_idiomes(): array
 {
@@ -1011,7 +1023,7 @@ function get_idioma_iso_code_from_name(string $input_name): string
 
     foreach (get_idiomes() as $code => $language) {
         if (mb_strtolower($language) === $name) {
-            return get_idioma_iso_code($code);
+            return get_idioma_iso_code((string) $code);
         }
     }
 
@@ -1093,7 +1105,7 @@ function normalize_search(string $input_string, ?SearchMode $search_mode = null)
 /**
  * Returns array of 00_EDITORIA `NOM` values keyed by `CODI`.
  *
- * @return array<string, string> Array of editorial codes to names.
+ * @return array<array-key, string> Array of editorial codes to names.
  */
 function get_editorials(): array
 {
@@ -1105,7 +1117,7 @@ function get_editorials(): array
  *
  * Used in the paremiotipus page and in some reports.
  *
- * @return array<string, string> Array of font identifiers to titles.
+ * @return array<array-key, string> Array of font identifiers to titles.
  */
 function get_fonts_paremiotipus(): array
 {
@@ -1122,12 +1134,15 @@ function get_fonts_paremiotipus(): array
  */
 function get_image_dimensions(string $file_name, string $path): array
 {
+    // Reject empty or paths in name so $file_name cannot escape $path.
     if ($file_name === '' || str_contains($file_name, '/') || str_contains($file_name, '\\')) {
         return [0, 0];
     }
 
-    return cache_get("imagesize:{$path}{$file_name}", static function () use ($file_name, $path): array {
-        $size = @getimagesize(__DIR__ . '/../docroot' . $path . $file_name);
+    $relative_path = $path . $file_name;
+
+    return cache_get("imagesize:{$relative_path}", static function () use ($relative_path): array {
+        $size = getimagesize(__DIR__ . '/../docroot' . $relative_path);
         if ($size === false) {
             return [0, 0];
         }
@@ -1258,6 +1273,9 @@ function return_404_and_exit(string $input_paremiotipus = ''): never
 
 /**
  * Returns an HTTP 500 page and exits.
+ *
+ * Only the global error handlers should call this. Other code should throw
+ * exceptions and let the handlers render the error page.
  */
 function return_500_and_exit(): never
 {
@@ -1265,12 +1283,43 @@ function return_500_and_exit(): never
         ob_end_clean();
     }
 
-    http_response_code(500);
+    if (http_response_code() !== 500) {
+        http_response_code(500);
+    }
     header('Cache-Control: no-cache, no-store, must-revalidate');
 
     readfile(__DIR__ . '/../docroot/500.html');
 
     exit;
+}
+
+/**
+ * Installs the global error handlers for web requests.
+ *
+ * Uncaught exceptions and fatal errors are logged and rendered as a generic
+ * HTTP 500 page, so no technical details are exposed to users. Only call this
+ * for web entry points; CLI scripts should surface errors normally.
+ */
+function install_error_handlers(): void
+{
+    set_exception_handler(static function (Throwable $exception): never {
+        error_log('Uncaught ' . $exception::class . ': ' . $exception->getMessage() . ' in ' . $exception->getFile() . ':' . $exception->getLine() . ' (URI: ' . get_request_uri() . ')');
+
+        return_500_and_exit();
+    });
+
+    register_shutdown_function(static function (): void {
+        $error = error_get_last();
+        if ($error === null || ($error['type'] & (E_ERROR | E_PARSE | E_CORE_ERROR | E_COMPILE_ERROR)) === 0) {
+            return;
+        }
+
+        error_log('Fatal error: ' . $error['message'] . ' in ' . $error['file'] . ':' . $error['line'] . ' (URI: ' . get_request_uri() . ')');
+
+        if (!headers_sent()) {
+            return_500_and_exit();
+        }
+    });
 }
 
 /**
@@ -1322,7 +1371,7 @@ function get_random_top_paremiotipus(int $max = 10000): string
             // If this is sample DB, try falling back to the first record.
             $random = db_query('SELECT `Paremiotipus` FROM `common_paremiotipus` LIMIT 1')->fetchColumn();
             if (!is_string($random)) {
-                exit('PCCD may have not been installed after importing a new database. Consider running `scripts/install.sh` or reading the docs.');
+                throw new RuntimeException('PCCD may have not been installed after importing a new database. Consider running `scripts/install.sh` or reading the docs.');
             }
         }
 
@@ -1379,4 +1428,19 @@ function get_copyright_notice(): string
     }
 
     return "© Víctor Pàmies i Riudor, {$year}.";
+}
+
+/**
+ * Returns the contents of an SVG icon, to inline in HTML.
+ *
+ * The name parameter specifies the file name without extension under docroot/img/icons.
+ */
+function inline_svg(string $name): string
+{
+    $contents = file_get_contents(__DIR__ . '/../docroot/img/icons/' . $name . '.svg');
+    if ($contents === false) {
+        throw new RuntimeException('SVG icon not found: ' . $name);
+    }
+
+    return $contents;
 }

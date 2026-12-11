@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+
 /**
  * Reports images with unsupported file extensions.
  *
@@ -8,8 +9,8 @@
  * source code in the file LICENSE.
  */
 
-import path from "node:path";
 import { readdir } from "node:fs/promises";
+import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { lines, readReportData, writeReport } from "./report-helpers.js";
 

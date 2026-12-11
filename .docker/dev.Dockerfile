@@ -4,7 +4,7 @@ FROM php:${PHP_IMAGE_TAG}
 LABEL maintainer="Pere Orga pere@orga.cat"
 LABEL description="Debian-based image with Apache and mod_php. Used for development."
 
-ARG DOCKER_PHP_EXTENSION_INSTALLER_VERSION=2.13.2
+ARG DOCKER_PHP_EXTENSION_INSTALLER_VERSION=2.13.4
 ARG profiler
 
 WORKDIR /srv/app
@@ -14,10 +14,10 @@ ADD --chmod=0755 https://github.com/mlocati/docker-php-extension-installer/relea
 
 # Enable Apache modules
 # Use PHP default development settings
-# Install PHP extensions
+# Install PHP extensions (note: session is pre-installed by default)
 RUN a2enmod headers \
   && cat /usr/local/etc/php/php.ini-development > /usr/local/etc/php/php.ini \
-  && install-php-extensions apcu gd pdo_mysql
+  && install-php-extensions apcu gd mbstring pdo_mysql
 
 # Copy configuration files
 COPY .docker/apache/vhost.conf /etc/apache2/sites-available/000-default.conf
@@ -25,8 +25,9 @@ COPY .docker/php/custom.ini /usr/local/etc/php/conf.d/
 
 # Project files are mounted via volume in docker-compose.yml
 
-# SPX profiler
+# SPX profiler (https://github.com/NoiseByNorthwest/php-spx)
 RUN if [ "$profiler" = "spx" ]; then \
+    # Likely not working in latest PHP 8.6.0.
     install-php-extensions spx \
       && { \
         echo "[spx]"; \
@@ -36,7 +37,7 @@ RUN if [ "$profiler" = "spx" ]; then \
       } > /usr/local/etc/php/conf.d/spx.ini; \
   fi
 
-# XHProf profiler
+# XHProf profiler (https://github.com/longxinH/xhprof)
 RUN if [ "$profiler" = "xhprof" ]; then \
     install-php-extensions xhprof \
       && sed -i '/<\/VirtualHost>/d' /etc/apache2/sites-available/000-default.conf \

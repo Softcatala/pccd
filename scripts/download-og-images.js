@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+
 /**
  * Downloads all OG images.
  *
@@ -10,9 +11,9 @@
  * source code in the file LICENSE.
  */
 
+import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { randomUUID } from "node:crypto";
 
 process.loadEnvFile();
 if (!process.env.BASE_URL) {

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+
 /**
  * Audits a running website with Google Lighthouse.
  *

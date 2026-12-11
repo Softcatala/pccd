@@ -12,6 +12,8 @@
 
 require __DIR__ . '/../../src/common.php';
 
+install_error_handlers();
+
 ini_set('memory_limit', '512M');
 set_time_limit(0);
 session_start();
@@ -28,8 +30,6 @@ if (isset($_POST['password']) && $_POST['password'] === getenv('WEB_ADMIN_PASSWO
 // Note: to install and update these dependencies, run composer update.
 $opcache_gui_path = __DIR__ . '/../../src/third_party/opcache-gui.php';
 $apcu_gui_path = __DIR__ . '/../../src/third_party/apc.php';
-
-$is_test_page = isset($_GET['test']) && $_GET['test'] !== '' && is_string($_GET['test']);
 
 if (isset($_SESSION['auth'])) {
     if (isset($_GET['phpinfo'])) {
@@ -83,7 +83,7 @@ if (isset($_SESSION['auth'])) {
     </style>
 </head>
 <body>
-    <h2>Panell d'administració<?php echo $is_test_page ? ' - informes' : ''; ?></h2>
+    <h2>Panell d'administració</h2>
     <hr>
 <?php if (!isset($_SESSION['auth'])) { ?>
     <form method="post">
@@ -105,31 +105,36 @@ if (isset($_GET['logout'])) {
 
 session_write_close();
 
-if ($is_test_page) {
-    $test_file = $_GET['test'];
+$test_file = isset($_GET['test']) && is_string($_GET['test']) ? $_GET['test'] : '';
+if ($test_file !== '') {
     $start_time = microtime(as_float: true);
 
     require __DIR__ . '/../../src/reports_common.php';
 
+    $report_output = '';
     $test_functions = get_test_functions();
     if (isset($test_functions[$test_file])) {
         require __DIR__ . '/../../src/reports/' . $test_file . '.php';
-        ob_start();
+
+        if (!ob_start()) {
+            throw new RuntimeException('Failed to start output buffering.');
+        }
+
         foreach ($test_functions[$test_file] as $function_name) {
             $function_name();
 
-            // Delivering partial output to the browser may not provide a better UX.
+            // Delivering partial output to the browser does not provide a better UX.
             // ob_flush();
             // flush();
         }
+
         $report_output = ob_get_clean();
-        if (!is_string($report_output)) {
-            $report_output = '';
+        if ($report_output === false) {
+            throw new RuntimeException('Failed to get buffered page content.');
         }
-        echo $report_output;
-        $report_hash = hash('sha256', $report_output);
     }
 
+    echo $report_output;
     echo "<p>[<a href='/admin/'>Torna endarrere</a>]</p>";
 
     $end_time = microtime(as_float: true);
@@ -138,9 +143,7 @@ if ($is_test_page) {
     $memory_peak = format_nombre(round(memory_get_peak_usage(real_usage: true) / 1024 / 1024, precision: 2));
     echo '<hr>';
     echo "<footer><small>Pàgina generada en {$total_time} segons. Memòria: {$memory_current} MB (pic de {$memory_peak} MB).";
-    if (isset($report_hash)) {
-        echo " Empremta: <code>{$report_hash}</code>";
-    }
+    echo ' Empremta: <code>' . hash('sha256', $report_output) . '</code>';
     echo '</small></footer>';
     echo '</body>';
     echo '</html>';

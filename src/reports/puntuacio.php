@@ -39,7 +39,7 @@ function get_unusual_punctuation_combinations(string $column, string $table = '0
         $value = $row[0];
         assert(is_string($value));
         foreach (array_keys($matches) as $index) {
-            if ($row[$index + 1] === 1 || $row[$index + 1] === '1') {
+            if ($row[$index + 1] === '1') {
                 $matches[$index][] = $value;
             }
         }
@@ -61,14 +61,11 @@ function get_single_quote_punctuation_matches(string $column, string $table = '0
         $conditions[] = "`{$column}` LIKE '%\\'{$character}%'";
     }
 
-    $stmt = db_query(
+    return db_query_and_fetch_column(
         "SELECT `{$column}` FROM `{$table}`
         WHERE LENGTH(`{$column}`) - LENGTH(REPLACE(`{$column}`, CHAR(39), '')) = 1
         AND (" . implode(' OR ', $conditions) . ')'
     );
-
-    /** @var list<string> */
-    return $stmt->fetchAll(PDO::FETCH_COLUMN);
 }
 
 /** @return list<string> */
@@ -180,8 +177,8 @@ function test_puntuacio(): void
 {
     require_once __DIR__ . '/../common.php';
 
-    $paremiotipus = db_query('SELECT `Display` FROM `paremiotipus_display` ORDER BY `Display`')->fetchAll(PDO::FETCH_COLUMN);
-    $modismes = db_query('SELECT DISTINCT `MODISME` FROM `00_PAREMIOTIPUS` ORDER BY `MODISME`')->fetchAll(PDO::FETCH_COLUMN);
+    $paremiotipus = db_query_and_fetch_column('SELECT `Display` FROM `paremiotipus_display` ORDER BY `Display`');
+    $modismes = db_query_and_fetch_column('SELECT DISTINCT `MODISME` FROM `00_PAREMIOTIPUS` ORDER BY `MODISME`');
     $scan_outputs = scan_punctuation_report_values();
     $show_distinct_check = static function (string $title, callable $matches, array $details = []) use ($paremiotipus, $modismes): void {
         foreach (
@@ -204,7 +201,7 @@ function test_puntuacio(): void
 
     show_punctuation_check(
         'Paremiotipus amb cometes no tancades',
-        db_query("SELECT `Display` FROM `paremiotipus_display` WHERE (LENGTH(`Display`) - LENGTH(REPLACE(`Display`, '\"', ''))) % 2 != 0 OR LENGTH(REPLACE(`Display`, '«', '')) != LENGTH(REPLACE(`Display`, '»', '')) OR LENGTH(REPLACE(`Display`, '“', '')) != LENGTH(REPLACE(`Display`, '”', ''))")->fetchAll(PDO::FETCH_COLUMN)
+        db_query_and_fetch_column("SELECT `Display` FROM `paremiotipus_display` WHERE (LENGTH(`Display`) - LENGTH(REPLACE(`Display`, '\"', ''))) % 2 != 0 OR LENGTH(REPLACE(`Display`, '«', '')) != LENGTH(REPLACE(`Display`, '»', '')) OR LENGTH(REPLACE(`Display`, '“', '')) != LENGTH(REPLACE(`Display`, '”', ''))")
     );
 
     show_punctuation_check(
@@ -303,7 +300,7 @@ function test_puntuacio(): void
 
     show_punctuation_check(
         'Modismes amb caràcters no reconeguts',
-        db_query("SELECT DISTINCT `MODISME` FROM `00_PAREMIOTIPUS` WHERE `MODISME` REGEXP '[гпичäȧ́ä́ãõâêôûćčłø~ˆ¨ßşšžźŧ]'")->fetchAll(PDO::FETCH_COLUMN),
+        db_query_and_fetch_column("SELECT DISTINCT `MODISME` FROM `00_PAREMIOTIPUS` WHERE `MODISME` REGEXP '[гпичäȧ́ä́ãõâêôûćčłø~ˆ¨ßşšžźŧ]'"),
         collapsed: true
     );
     show_punctuation_check(

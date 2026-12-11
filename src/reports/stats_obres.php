@@ -21,7 +21,7 @@ function stats_obres(): void
     $directory_path = __DIR__ . '/../../data/playwright/historic/';
     $files = scandir($directory_path);
     if ($files === false) {
-        return_500_and_exit();
+        throw new RuntimeException('Failed to read directory: ' . $directory_path);
     }
 
     $fonts_number_data = get_data_from_files($files, $directory_path, 'fontsNumber');

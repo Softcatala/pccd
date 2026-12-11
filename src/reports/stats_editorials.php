@@ -40,6 +40,7 @@ function stats_editorials(): void
             continue;
         }
 
+        $count = (int) $count;
         if (count($data) <= 25) {
             $data[$editorials[$ed_key]] = $count;
         }
@@ -78,6 +79,7 @@ function stats_editorials(): void
             continue;
         }
 
+        $count = (int) $count;
         if (count($data) <= 25) {
             $data[$editorials[$ed_key]] = $count;
         }
@@ -110,6 +112,7 @@ function stats_editorials(): void
     ')->fetchAll(PDO::FETCH_KEY_PAIR);
     $data = [];
     foreach ($records as $editorial => $count) {
+        $count = (int) $count;
         if ($count >= 4) {
             $data[$editorial] = $count;
         }
@@ -120,7 +123,7 @@ function stats_editorials(): void
     echo "<tr><th>Editorial</th><th>Nombre d'obres</th></tr>";
     foreach ($records as $editorial => $obres) {
         echo '<tr>';
-        echo '<td>' . htmlspecialchars($editorial) . '</td>';
+        echo '<td>' . htmlspecialchars((string) $editorial) . '</td>';
         echo '<td>' . format_nombre($obres) . '</td>';
         echo '</tr>';
     }

@@ -26,11 +26,10 @@
 }
 
 /* See https://stackoverflow.com/a/45675761/1391963 */
-/* stylelint-disable declaration-no-important */
 [hidden] {
+  /* biome-ignore lint/complexity/noImportantStyles: required for hidden attribute */
   display: none !important;
 }
-/* stylelint-enable declaration-no-important */
 
 /* Remove annoying scrolling effect on iOS. See https://stackoverflow.com/a/47818418/1391963 and
     https://stackoverflow.com/a/76012628/1391963 */
@@ -42,12 +41,10 @@
 
 body {
   font:
-    1rem/1.5 system-ui,
+    1rem / 1.5 system-ui,
     sans-serif;
-  /* stylelint-disable property-no-vendor-prefix */
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
-  /* stylelint-enable property-no-vendor-prefix */
 }
 
 body,
@@ -70,7 +67,7 @@ a {
 
   &.external {
     padding-right: 1em;
-    background: url("/img/external.svg") no-repeat center right / 0.857em;
+    background: url("/img/icons/external.svg") no-repeat center right / 0.857em;
   }
 }
 

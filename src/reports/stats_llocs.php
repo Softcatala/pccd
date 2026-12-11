@@ -34,7 +34,10 @@ function stats_llocs(): void
     echo '<tr><th>Lloc</th><th>Entrades</th></tr>';
     foreach ($records as $lloc => $count) {
         if ($count > 0) {
-            echo "<tr><td>{$lloc}</td><td>" . format_nombre($count) . '</td></tr>';
+            echo '<tr>';
+            echo '<td>' . $lloc . '</td>';
+            echo '<td><a title="Mostra els paremiotipus" href="/?lloc=' . name_to_slug((string) $lloc) . '">' . format_nombre($count) . '</a></td>';
+            echo '</tr>';
         }
     }
     echo '</table>';

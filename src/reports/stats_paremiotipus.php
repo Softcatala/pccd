@@ -22,13 +22,13 @@ function stats_paremiotipus(): void
     $unique_modisme_diff = (int) db_query('SELECT COUNT(DISTINCT `MODISME`) FROM `00_PAREMIOTIPUS`')->fetchColumn();
     echo '<script src="/admin/js/chart.min.js"></script>';
     echo '<h3>Paremiotipus per nombre de recurrències</h3>';
-    $stmt = db_query('SELECT `PAREMIOTIPUS`, COUNT(1) AS `MODISME_COUNT` FROM `00_PAREMIOTIPUS` GROUP BY `PAREMIOTIPUS`');
-    $grouped_data = group_data_stats($stmt->fetchAll(PDO::FETCH_ASSOC), 'MODISME_COUNT');
+    $stmt = db_query('SELECT COUNT(1) FROM `00_PAREMIOTIPUS` GROUP BY `PAREMIOTIPUS`');
+    $grouped_data = group_data_stats(array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN)));
     echo get_chart('bar', $grouped_data, 'paremiotipus', x_title: 'Nombre de recurrències', y_title: 'Paremiotipus', style: 'width:1000px;');
 
     echo '<h3>Paremiotipus per nombre de variants</h3>';
-    $stmt = db_query('SELECT `PAREMIOTIPUS`, COUNT(DISTINCT `MODISME`) AS `DISTINCT_MODISME_COUNT` FROM `00_PAREMIOTIPUS` GROUP BY `PAREMIOTIPUS`');
-    $grouped_data = group_data_stats($stmt->fetchAll(PDO::FETCH_ASSOC), 'DISTINCT_MODISME_COUNT');
+    $stmt = db_query('SELECT COUNT(DISTINCT `MODISME`) FROM `00_PAREMIOTIPUS` GROUP BY `PAREMIOTIPUS`');
+    $grouped_data = group_data_stats(array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN)));
     echo get_chart('bar', $grouped_data, 'paremiotipus', x_title: 'Nombre de variants', y_title: 'Paremiotipus', style: 'width:1000px;');
 
     echo '<div style="display: flex; flex-wrap: wrap; gap: 3rem;">';
@@ -201,7 +201,7 @@ function stats_paremiotipus(): void
     $directory_path = __DIR__ . '/../../data/playwright/historic/';
     $files = scandir($directory_path);
     if ($files === false) {
-        return_500_and_exit();
+        throw new RuntimeException('Failed to read directory: ' . $directory_path);
     }
 
     $paremiotipus_number_data = get_data_from_files($files, $directory_path, 'paremiotipusNumber');

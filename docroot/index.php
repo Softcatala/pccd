@@ -12,6 +12,8 @@
 
 require_once __DIR__ . '/../src/common.php';
 
+install_error_handlers();
+
 route_request();
 
 PageRenderer::render();

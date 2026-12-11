@@ -6,7 +6,7 @@
     },
     {
       "path": "pages/fonts.min.js",
-      "size": 81460
+      "size": 82421
     },
     {
       "path": "pages/paremiotipus.min.js",
@@ -20,35 +20,35 @@
   "css": [
     {
       "path": "base.min.css",
-      "size": 4187
+      "size": 4193
     },
     {
       "path": "pages/fonts.min.css",
-      "size": 9520
+      "size": 9526
     },
     {
       "path": "pages/llibres.min.css",
-      "size": 4438
+      "size": 4444
     },
     {
       "path": "pages/obra.min.css",
-      "size": 4593
+      "size": 4599
     },
     {
       "path": "pages/paremiotipus.min.css",
-      "size": 6508
+      "size": 6514
     },
     {
       "path": "pages/search.min.css",
-      "size": 7125
+      "size": 7131
     },
     {
       "path": "pages/top100.min.css",
-      "size": 4209
+      "size": 4215
     },
     {
       "path": "pages/top10000.min.css",
-      "size": 4209
+      "size": 4215
     }
   ]
 }

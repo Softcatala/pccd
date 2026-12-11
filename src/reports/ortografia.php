@@ -48,10 +48,8 @@ function test_ortografia(): void
                 '/\bnèixer\b/iu',
                 '/\bla última\b/iu',
             ];
-            foreach ($patterns as $pattern) {
-                if (preg_match($pattern, $value) === 1) {
-                    return true;
-                }
+            if (array_any($patterns, static fn (string $pattern): bool => preg_match($pattern, $value) === 1)) {
+                return true;
             }
 
             $unquoted = preg_replace('/«[^»]*»|“[^”]*”|"[^"]*"/u', '', $value);

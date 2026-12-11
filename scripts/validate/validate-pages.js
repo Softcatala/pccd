@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+
 /**
  * Runs some tests and checks against a running website.
  *
@@ -8,16 +9,16 @@
  * source code in the file LICENSE.
  */
 
-import { HtmlValidate } from "html-validate";
-import htmlhintPkg from "htmlhint";
-const { HTMLHint } = htmlhintPkg;
 import { exec } from "node:child_process";
+import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
-import { writeFile } from "node:fs/promises";
-
-import htmlValidateConfig from "../../.htmlvalidate.json" with { type: "json" };
+import { HtmlValidate } from "html-validate";
+import htmlhintPkg from "htmlhint";
 import htmlhintConfig from "../../.htmlhintrc.json" with { type: "json" };
+import htmlValidateConfig from "../../.htmlvalidate.json" with { type: "json" };
+
+const { HTMLHint } = htmlhintPkg;
 
 process.loadEnvFile();
 if (!process.env.BASE_URL) {
@@ -73,7 +74,7 @@ const validateUrl = async (url, options = {}) => {
       });
       console.log("No errors.");
     } catch (error) {
-      if (error.stderr && error.stderr.trim()) {
+      if (error.stderr?.trim()) {
         console.error(`ERROR reported in HTML Tidy: ${error.stderr}`);
         process.exit(EXIT_CODE_ERROR);
       }

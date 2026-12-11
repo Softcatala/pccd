@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+
 /**
  * Validates XML files using xmllint-wasm (libxml2 compiled to WebAssembly).
  *
@@ -8,24 +9,13 @@
  * source code in the file LICENSE.
  */
 
-import { readFile, readdir } from "node:fs/promises";
+import { glob, readFile } from "node:fs/promises";
 import path from "node:path";
 
 import { validateXML } from "xmllint-wasm";
 
-const globXml = async (directory) => {
-  let entries;
-  try {
-    entries = await readdir(directory);
-  } catch {
-    entries = [];
-  }
-  return entries.filter((f) => f.endsWith(".xml")).map((f) => (directory === "." ? f : path.join(directory, f)));
-};
-
-const directories = [".", "docroot"];
-const results = await Promise.all(directories.map((directory) => globXml(directory)));
-const files = results.flat();
+const pattern = "{*.xml,.*.xml}";
+const files = (await Array.fromAsync(glob([pattern, `docroot/${pattern}`]))).filter((file) => file.endsWith(".xml"));
 
 if (files.length === 0) {
   process.exit(0);

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+
 /**
  * Converts the MS Access database to MariaDB.
  *
@@ -10,10 +11,10 @@
  * source code in the file LICENSE.
  */
 
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import readline from "node:readline";
-import { spawnSync } from "node:child_process";
 
 const rootDirectory = path.join(import.meta.dirname, "../..");
 const temporaryDirectory = path.join(rootDirectory, "data/db");

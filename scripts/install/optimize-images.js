@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+
 /**
  * Optimizes images by compressing and converting to web-friendly formats.
  *
@@ -12,21 +13,14 @@ import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 
+const IMAGE_WIDTH = 500;
+
+const AVIF_QUALITY = 50;
 const JPEG_QUALITY = 80;
 const PNG_QUALITY = 80;
 const WEBP_QUALITY = 80;
-const IMAGE_WIDTH = 500;
-const IGNORED_FILES = new Set([".picasa.ini"]);
 
-const GIF_OPTIONS = {
-  colours: 256,
-  dither: 0,
-  effort: 10,
-  interFrameMaxError: 0,
-  interPaletteMaxError: 0,
-  keepDuplicateFrames: true,
-  reuse: true,
-};
+const IGNORED_FILES = new Set([".picasa.ini"]);
 
 const paremiesDirectory = path.join(import.meta.dirname, "../../images/paremies");
 const paremiesTargetDirectory = path.join(import.meta.dirname, "../../docroot/img/imatges");
@@ -34,27 +28,31 @@ const cobertesDirectory = path.join(import.meta.dirname, "../../images/cobertes"
 const cobertesTargetDirectory = path.join(import.meta.dirname, "../../docroot/img/obres");
 
 const createAvifImage = async (sourceFile, targetFile, width) => {
+  const AVIF_OPTIONS = {
+    quality: AVIF_QUALITY,
+    effort: 7,
+  };
+
   const { dir, name } = path.parse(targetFile);
   const targetFileAvif = path.join(dir, `${name}.avif`);
 
   try {
-    await sharp(sourceFile).resize({ width, withoutEnlargement: true }).toFormat("avif").toFile(targetFileAvif);
+    await sharp(sourceFile).resize({ width, withoutEnlargement: true }).avif(AVIF_OPTIONS).toFile(targetFileAvif);
   } catch (error) {
     console.error(`Error while processing ${sourceFile} to AVIF: ${error.message}`);
   }
 };
 
 const processPng = async (sourceFile, targetFile, width) => {
+  const PNG_OPTIONS = {
+    palette: true,
+    quality: PNG_QUALITY,
+    compressionLevel: 9,
+    effort: 10,
+  };
+
   try {
-    await sharp(sourceFile)
-      .resize({ width, withoutEnlargement: true })
-      .png({
-        palette: true,
-        quality: PNG_QUALITY,
-        compressionLevel: 9,
-        effort: 10,
-      })
-      .toFile(targetFile);
+    await sharp(sourceFile).resize({ width, withoutEnlargement: true }).png(PNG_OPTIONS).toFile(targetFile);
   } catch (error) {
     console.error(`Error processing PNG ${sourceFile}: ${error.message}`);
     fs.copyFileSync(sourceFile, targetFile);
@@ -64,14 +62,13 @@ const processPng = async (sourceFile, targetFile, width) => {
 };
 
 const processJpg = async (sourceFile, targetFile, width) => {
+  const JPEG_OPTIONS = {
+    quality: JPEG_QUALITY,
+    mozjpeg: true,
+  };
+
   try {
-    await sharp(sourceFile)
-      .resize({ width, withoutEnlargement: true })
-      .jpeg({
-        quality: JPEG_QUALITY,
-        mozjpeg: true,
-      })
-      .toFile(targetFile);
+    await sharp(sourceFile).resize({ width, withoutEnlargement: true }).jpeg(JPEG_OPTIONS).toFile(targetFile);
   } catch (error) {
     console.error(`Error processing JPEG ${sourceFile}: ${error.message}`);
     fs.copyFileSync(sourceFile, targetFile);
@@ -81,27 +78,36 @@ const processJpg = async (sourceFile, targetFile, width) => {
 };
 
 const processGif = async (sourceFile, targetFile) => {
-  const sourceSize = fs.statSync(sourceFile).size;
-  const optimized = await sharp(sourceFile, { animated: true }).gif(GIF_OPTIONS).toBuffer();
-  const [sourceMetadata, optimizedMetadata] = await Promise.all([
-    sharp(sourceFile, { animated: true }).metadata(),
-    sharp(optimized, { animated: true }).metadata(),
-  ]);
-  const sourcePages = sourceMetadata.pages ?? 1;
-  const optimizedPages = optimizedMetadata.pages ?? 1;
-  const output =
-    sourcePages === optimizedPages && optimized.length < sourceSize ? optimized : fs.readFileSync(sourceFile);
+  const GIF_OPTIONS = {
+    dither: 0,
+    effort: 10,
+  };
+  const WEBP_OPTIONS = {
+    quality: WEBP_QUALITY,
+    effort: 6,
+    minSize: true,
+  };
 
-  fs.writeFileSync(targetFile, output);
+  const sourceSize = fs.statSync(sourceFile).size;
+
+  try {
+    const optimized = await sharp(sourceFile, { animated: true }).gif(GIF_OPTIONS).toBuffer();
+    fs.writeFileSync(targetFile, optimized.length < sourceSize ? optimized : fs.readFileSync(sourceFile));
+  } catch (error) {
+    console.error(`Error processing GIF ${sourceFile}: ${error.message}`);
+    fs.copyFileSync(sourceFile, targetFile);
+  }
 
   // TODO: consider using AVIF instead, although animation and alpha channel
   // should be preserved, and looks like the tooling is not there yet.
   const { dir, name } = path.parse(targetFile);
   const targetFileWebp = path.join(dir, `${name}.webp`);
 
-  await sharp(targetFile, { animated: true })
-    .webp({ quality: WEBP_QUALITY, effort: 6, minSize: true })
-    .toFile(targetFileWebp);
+  try {
+    await sharp(targetFile, { animated: true }).webp(WEBP_OPTIONS).toFile(targetFileWebp);
+  } catch (error) {
+    console.error(`Error processing WebP for GIF ${sourceFile}: ${error.message}`);
+  }
 };
 
 const processFile = async ({ file, sourceDirectory, targetDirectory, width }) => {

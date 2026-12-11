@@ -1,9 +1,9 @@
 /*M!999999\- enable the sandbox mode */ 
--- MariaDB dump 10.20-12.3.3-MariaDB, for debian-linux-gnu (x86_64)
+-- MariaDB dump 10.20-12.3.4-MariaDB, for debian-linux-gnu (aarch64)
 --
 -- Host: localhost    Database: pccd
 -- ------------------------------------------------------
--- Server version	12.3.3-MariaDB-ubu2404
+-- Server version	12.3.4-MariaDB-ubu2404
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
@@ -87,8 +87,6 @@ CREATE TABLE `00_FONTS` (
   `Imatge` varchar(255) DEFAULT NULL,
   `URL` varchar(255) DEFAULT NULL,
   `Observacions` text DEFAULT NULL,
-  `WIDTH` int(11) NOT NULL DEFAULT 0,
-  `HEIGHT` int(11) NOT NULL DEFAULT 0,
   UNIQUE KEY `Comptador` (`Comptador`),
   KEY `Identificador` (`Identificador`)
 );
@@ -122,8 +120,6 @@ CREATE TABLE `00_IMATGES` (
   `URL_IMATGE` varchar(255) DEFAULT NULL,
   `OBSERVACIONS` varchar(255) DEFAULT NULL,
   `DATA` date DEFAULT NULL,
-  `WIDTH` int(11) NOT NULL DEFAULT 0,
-  `HEIGHT` int(11) NOT NULL DEFAULT 0,
   UNIQUE KEY `Comptador` (`Comptador`),
   KEY `PAREMIOTIPUS` (`PAREMIOTIPUS`)
 );
@@ -154,9 +150,7 @@ CREATE TABLE `00_OBRESVPR` (
   `Idioma` varchar(255) DEFAULT NULL,
   `Preu` float DEFAULT NULL,
   `Imatge` varchar(255) DEFAULT NULL,
-  `URL` varchar(255) DEFAULT NULL,
-  `WIDTH` int(11) NOT NULL DEFAULT 0,
-  `HEIGHT` int(11) NOT NULL DEFAULT 0
+  `URL` varchar(255) DEFAULT NULL
 );
 /*!40101 SET character_set_client = @saved_cs_client */;
 

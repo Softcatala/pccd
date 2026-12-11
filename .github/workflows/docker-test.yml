@@ -27,22 +27,7 @@ jobs:
         run: npm ci --ignore-scripts
 
       - name: Run npm-based checks
-        run: |
-          npm run lint:assets
-          npm run lint:case-sensitive-filenames
-          npm run lint:css
-          npm run lint:dockerfmt
-          npm run lint:eslint
-          npm run lint:eslint-redundancy
-          npm run lint:gitlab-ci
-          npm run lint:htmlhint-completeness
-          npm run lint:htmlvalidate-redundancy
-          npm run lint:ls
-          npm run lint:markdown
-          npm run lint:package-json
-          npm run lint:prettier
-          npm run lint:stylelint-redundancy
-          npm run lint:xml
+        run: npm run lint-node
 
       - name: Setup environment
         run: |

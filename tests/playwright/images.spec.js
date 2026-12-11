@@ -11,44 +11,33 @@ test.describe("Homepage <picture> tag", () => {
   });
 
   test("the picture includes an AVIF file", async ({ page }) => {
-    await expect(page.locator("picture source")).toHaveAttribute("srcset", /\.avif/);
+    await expect(page.locator("picture source[type='image/avif']")).toHaveAttribute("srcset", /\.avif/);
   });
 
-  test("the server sets the correct image/avif content type for the AVIF file", async ({ page }) => {
-    const avifUrl = await page.locator("picture source[type='image/avif']").getAttribute("srcset");
-
-    const response = await page.request.get(avifUrl);
-    expect(response.headers()["content-type"]).toBe("image/avif");
-  });
-
-  test("all files in the picture element have the correct Cache-Control header", async ({ page }) => {
+  test("the picture sources have the correct response headers", async ({ page }) => {
+    await expect(page.locator("picture source")).not.toHaveCount(0);
     const sources = await page.locator("picture source").all();
 
     for (const source of sources) {
       const url = await source.getAttribute("srcset");
       const response = await page.request.get(url);
-      expect(response.headers()["cache-control"]).toBe("public, max-age=31536000, immutable");
+      const headers = response.headers();
+      expect.soft(headers["cache-control"], url).toBe("public, max-age=31536000, immutable");
+      expect.soft(headers["strict-transport-security"], url).toBe("max-age=31536000");
+      if ((await source.getAttribute("type")) === "image/avif") {
+        expect.soft(headers["content-type"], url).toBe("image/avif");
+      }
     }
   });
+});
 
-  test("all files in the picture element have the correct Strict-Transport-Security header", async ({ page }) => {
-    const sources = await page.locator("picture source").all();
+test("homepage includes a preloaded image with type and media attributes", async ({ request }) => {
+  const response = await request.get("/");
+  const linkHeader = response.headers().link;
 
-    for (const source of sources) {
-      const url = await source.getAttribute("srcset");
-      const response = await page.request.get(url);
-      expect(response.headers()["strict-transport-security"]).toBe("max-age=31536000");
-    }
-  });
-
-  test("homepage includes a preloaded image with type and media attributes", async ({ page }) => {
-    const response = await page.goto("/");
-    const linkHeader = response.headers().link;
-
-    expect(linkHeader).toMatch(
-      /<[^>]+>; rel=preload; as=image; type=image\/(?:avif|webp|jpeg|png|gif); media="\(width >= \d+px\)"/,
-    );
-  });
+  expect(linkHeader).toMatch(
+    /<[^>]+>; rel=preload; as=image; type=image\/(?:avif|webp|jpeg|png|gif); media="\(width >= \d+px\)"/,
+  );
 });
 
 test.describe("SVG in <img> tags", () => {

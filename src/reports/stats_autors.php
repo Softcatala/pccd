@@ -34,6 +34,7 @@ function stats_autors(): void
     ')->fetchAll(PDO::FETCH_KEY_PAIR);
     $data = [];
     foreach ($records as $autor => $count) {
+        $count = (int) $count;
         if ($count >= 5000) {
             $data[$autor] = $count;
         }
@@ -44,7 +45,7 @@ function stats_autors(): void
     echo '<tr><th>Autor</th><th>Paremiotipus</th></tr>';
     foreach ($records as $autor => $paremiotipus) {
         echo '<tr>';
-        echo '<td>' . htmlspecialchars($autor) . '</td>';
+        echo '<td>' . htmlspecialchars((string) $autor) . '</td>';
         echo '<td>' . format_nombre($paremiotipus) . '</td>';
         echo '</tr>';
     }
@@ -67,6 +68,7 @@ function stats_autors(): void
     ')->fetchAll(PDO::FETCH_KEY_PAIR);
     $data = [];
     foreach ($records as $autor => $count) {
+        $count = (int) $count;
         if ($count >= 5000) {
             $data[$autor] = $count;
         }
@@ -77,7 +79,7 @@ function stats_autors(): void
     echo '<tr><th>Autor</th><th>Fitxes</th></tr>';
     foreach ($records as $autor => $fitxes) {
         echo '<tr>';
-        echo '<td>' . htmlspecialchars($autor) . '</td>';
+        echo '<td>' . htmlspecialchars((string) $autor) . '</td>';
         echo '<td>' . format_nombre($fitxes) . '</td>';
         echo '</tr>';
     }
@@ -100,6 +102,7 @@ function stats_autors(): void
     ')->fetchAll(PDO::FETCH_KEY_PAIR);
     $data = [];
     foreach ($records as $autor => $count) {
+        $count = (int) $count;
         if ($count >= 3) {
             $data[$autor] = $count;
         }
@@ -110,7 +113,7 @@ function stats_autors(): void
     echo "<tr><th>Autor</th><th>Nombre d'obres</th></tr>";
     foreach ($records as $autor => $obres) {
         echo '<tr>';
-        echo '<td>' . htmlspecialchars($autor) . '</td>';
+        echo '<td>' . htmlspecialchars((string) $autor) . '</td>';
         echo '<td>' . format_nombre($obres) . '</td>';
         echo '</tr>';
     }

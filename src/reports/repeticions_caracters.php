@@ -12,21 +12,20 @@
 
 function string_has_consecutive_repeated_chars(string $str): bool
 {
-    $common_repetitions = ['cc', 'dd', 'ee', 'll', 'mm', 'nn', 'oo', 'rr', 'ss', 'uu'];
+    $commonly_doubled_chars = ['c', 'd', 'e', 'l', 'm', 'n', 'o', 'r', 's', 'u'];
+    $previous = '';
+    $count = 0;
+    foreach (mb_str_split($str) as $char) {
+        if ($char !== $previous) {
+            $previous = $char;
+            $count = 1;
 
-    $last_char_pos = mb_strlen($str) - 1;
-    for ($i = 0; $i < $last_char_pos; $i++) {
-        $count = 1;
-        while ($i < $last_char_pos && mb_substr($str, $i, 1) === mb_substr($str, $i + 1, 1)) {
-            $count++;
-            $i++;
+            continue;
         }
 
-        if ($count > 1) {
-            $repeated_string = mb_substr($str, $i + 1 - $count, $count);
-            if (!in_array($repeated_string, $common_repetitions, true)) {
-                return true;
-            }
+        $count++;
+        if ($count > 2 || !in_array($char, $commonly_doubled_chars, true)) {
+            return true;
         }
     }
 

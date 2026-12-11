@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+
 /**
  * Checks that the compiled assets are up to date with the sources.
  *

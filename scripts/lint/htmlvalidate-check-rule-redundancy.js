@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+
 /**
  * Checks for redundant html-validate rules already defined in presets.
  *

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+
 /**
  * Finds duplicate images by comparing file hashes.
  *
@@ -8,8 +9,8 @@
  * source code in the file LICENSE.
  */
 
-import { readFile, readdir, stat } from "node:fs/promises";
 import crypto from "node:crypto";
+import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { writeReport } from "./report-helpers.js";

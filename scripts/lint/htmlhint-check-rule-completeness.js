@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+
 /**
  * Checks if all available HTMLHint rules are configured.
  *
@@ -8,10 +9,10 @@
  * source code in the file LICENSE.
  */
 
-import pkg from "htmlhint";
-const { HTMLHint } = pkg;
-
+import htmlhintPkg from "htmlhint";
 import config from "../../.htmlhintrc.json" with { type: "json" };
+
+const { HTMLHint } = htmlhintPkg;
 
 try {
   const configuredRules = Object.keys(config).toSorted((a, b) => a.localeCompare(b));

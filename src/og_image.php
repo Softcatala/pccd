@@ -37,21 +37,21 @@ function render_og_image_and_exit(string $paremiotipus_slug): void
 
     $image = imagecreatetruecolor(OG_IMAGE_WIDTH, OG_IMAGE_HEIGHT);
     if ($image === false) {
-        return_500_and_exit();
+        throw new RuntimeException('Failed to create image.');
     }
 
     imagetruecolortopalette($image, dither: true, num_colors: 2);
 
     $bg_color = imagecolorallocate($image, 43, 87, 151);
     if ($bg_color === false) {
-        return_500_and_exit();
+        throw new RuntimeException('Failed to allocate background color.');
     }
 
     imagefilledrectangle($image, 0, 0, OG_IMAGE_WIDTH, OG_IMAGE_HEIGHT, $bg_color);
 
     $text_color = imagecolorallocate($image, 255, 255, 255);
     if ($text_color === false) {
-        return_500_and_exit();
+        throw new RuntimeException('Failed to allocate text color.');
     }
 
     $wrapped_text = wordwrap($text, width: OG_TEXT_MAX_LENGTH / OG_TEXT_MAX_LINES, cut_long_words: true);
@@ -86,7 +86,7 @@ function render_og_image_and_exit(string $paremiotipus_slug): void
     do {
         $bbox = imagettfbbox(size: $font_size, angle: 0, font_filename: OG_FONT_PATH, string: $wrapped_text);
         if ($bbox === false) {
-            return_500_and_exit();
+            throw new RuntimeException('Failed to calculate text bounding box.');
         }
 
         $text_width = $bbox[4] - $bbox[0];

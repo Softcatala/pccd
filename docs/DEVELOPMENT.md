@@ -34,7 +34,7 @@ Notes:
 
 Third-party admin scripts:
 
-`src/third_party/apc.php` and `src/third_party/opcache-gui.php` are downloaded from upstream by the Composer `update-third-party` script, which runs after `composer install` and `composer update`. Local fixes to these files live in `patches/` and are applied automatically by the same script. If an upstream change makes a patch fail, update the patch and commit it together with the regenerated files.
+`src/third_party/apc.php` and `src/third_party/opcache-gui.php` are downloaded from upstream by the Composer `update-third-party` script, which runs after `composer install` and `composer update`.
 
 Profiling (dev only, Apache-based):
 

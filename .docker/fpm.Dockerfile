@@ -1,4 +1,4 @@
-FROM alpine:3.24
+FROM alpine:3.25
 LABEL maintainer="Pere Orga pere@orga.cat"
 LABEL description="Alpine-based image with PHP-FPM for improved concurrency."
 
@@ -38,7 +38,7 @@ COPY docroot/admin/index.php ./docroot/admin/
 # CSS and JS files are inlined by PHP
 COPY docroot/css ./docroot/css
 COPY docroot/js ./docroot/js
-# Image dimensions are read by PHP
+# Image dimensions are read by PHP, and some SVG files are inlined
 COPY docroot/img ./docroot/img
 # DB date is read by the runtime, and the output of some reports is stored here too
 COPY data ./data

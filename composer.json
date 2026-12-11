@@ -17,15 +17,15 @@
     "ext-mbstring": "*"
   },
   "require-dev": {
-    "ergebnis/composer-normalize": "^2.57",
+    "ergebnis/composer-normalize": "^2.59",
     "pereorga/phpstan-rules": "^1.5",
     "php-cs-fixer/shim": "^3.95",
-    "phpstan/phpstan": "^2.3",
+    "phpstan/phpstan": "^2.4",
     "phpstan/phpstan-deprecation-rules": "^2.0",
     "phpstan/phpstan-strict-rules": "^2.1",
-    "phpunit/phpunit": "^13.4",
-    "psalm/phar": "^7.6",
-    "slevomat/coding-standard": "^8.31",
+    "phpunit/phpunit": "^13.5",
+    "psalm/phar": "^7.36",
+    "slevomat/coding-standard": "^8.32",
     "squizlabs/php_codesniffer": "^4.0"
   },
   "suggest": {
@@ -55,15 +55,14 @@
     "php-cs-fixer": "PHP_CS_FIXER_FUTURE_MODE=1 vendor/bin/php-cs-fixer.phar fix --diff --no-interaction --ansi --show-progress=none",
     "php-cs-fixer-lint": "PHP_CS_FIXER_FUTURE_MODE=1 vendor/bin/php-cs-fixer.phar fix --dry-run --verbose --stop-on-violation --no-interaction --ansi --show-progress=none",
     "php-l": "php -l .*.php docroot/*.php docroot/**/*.php scripts/**/*.php src/*.php src/**/*.php tests/**/*.php",
-    "phpcbf": "vendor/bin/phpcbf --standard=phpcs.xml .",
-    "phpcs": "vendor/bin/phpcs -s --standard=phpcs.xml .",
+    "phpcbf": "vendor/bin/phpcbf .",
+    "phpcs": "vendor/bin/phpcs -s .",
     "phpstan": "vendor/bin/phpstan analyze --memory-limit=256M --no-progress",
     "phpunit": "vendor/bin/phpunit --compact --fail-on-deprecation --fail-on-phpunit-deprecation --fail-on-warning",
-    "psalm": "vendor/bin/psalm.phar --no-progress",
+    "psalm": "vendor/bin/psalm.phar ${PSALM_THREADS:+--threads=$PSALM_THREADS} --no-progress",
     "update-third-party": [
       "curl --fail --silent --show-error --location https://raw.githubusercontent.com/krakjoe/apcu/master/apc.php --output src/third_party/apc.php",
-      "curl --fail --silent --show-error --location https://raw.githubusercontent.com/amnuts/opcache-gui/master/index.php --output src/third_party/opcache-gui.php",
-      "git apply patches/opcache-gui.patch"
+      "curl --fail --silent --show-error --location https://raw.githubusercontent.com/amnuts/opcache-gui/master/index.php --output src/third_party/opcache-gui.php"
     ]
   }
 }

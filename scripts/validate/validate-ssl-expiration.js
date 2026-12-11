@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+
 /**
  * Checks the expiration date in the production certificate.
  *
@@ -13,8 +14,8 @@
  * source code in the file LICENSE.
  */
 
-import { URL } from "node:url";
 import https from "node:https";
+import { URL } from "node:url";
 
 process.loadEnvFile();
 
@@ -33,7 +34,7 @@ const getCertificateExpiration = (url, ip) =>
 
     const request = https.request(options, (response) => {
       const certificate = response.socket.getPeerCertificate();
-      if (certificate && certificate.valid_to) {
+      if (certificate?.valid_to) {
         resolve(new Date(certificate.valid_to));
       } else {
         reject(new Error("Could not get certificate"));

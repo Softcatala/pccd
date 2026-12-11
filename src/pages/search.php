@@ -18,7 +18,7 @@ PageRenderer::setTwitterCardType(TwitterCardType::SUMMARY_LARGE_IMAGE);
 PageRenderer::setOgType(OgType::WEBSITE);
 
 $search_query_input_clean = get_search_query_input_clean();
-$is_homepage = $search_query_input_clean === '' && !isset($_GET['font']);
+$is_homepage = $search_query_input_clean === '' && !is_hidden_search_mode();
 
 $where_clause = '';
 $arguments = [];
@@ -48,7 +48,7 @@ if (!$is_homepage && $page_count > 1) {
             <div class="input">
                 <input type="search" name="cerca" autocapitalize="off" autocomplete="off" autofocus value="<?php echo $search_query_input_clean; ?>" placeholder="Introduïu un o diversos termes" aria-label="Introduïu un o diversos termes" pattern=".*[a-zA-Z]+.*" required>
                 <button type="submit" aria-label="Cerca">
-                    <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.6 0 3-.6 4.2-1.6l.3.3v.8l5 5 1.5-1.5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9"/></svg>
+                    <?php echo inline_svg('search'); ?>
                 </button>
             </div>
         </div>
@@ -98,9 +98,11 @@ if ($result_count > 0) {
     echo '</ol>';
 } else {
     echo '<p>';
-    echo "No s'ha trobat cap resultat coincident amb";
-    echo ' <span class="text-monospace text-break">' . $search_query_input_clean . '</span>.';
-    echo '</p>';
+    echo "No s'ha trobat cap resultat";
+    if ($search_query_input_clean !== '') {
+        echo ' coincident amb <span class="text-monospace text-break">' . $search_query_input_clean . '</span>';
+    }
+    echo '.</p>';
 }
 
 echo '<div class="pager">';

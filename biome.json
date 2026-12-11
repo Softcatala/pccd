@@ -1,0 +1,67 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "ignoreUnknown": true,
+    "includes": [
+      "**",
+      "!composer.json",
+      "!composer.lock",
+      "!package-lock.json",
+      "!**/*.html",
+      "!**/*.svg",
+      "!**/*.min.*",
+      "!pccd.sublime-*"
+    ]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "lineWidth": 120
+  },
+  "javascript": {
+    "formatter": {
+      "quoteProperties": "preserve"
+    }
+  },
+  "linter": {
+    "rules": {
+      "complexity": {
+        "noForEach": "error"
+      },
+      "correctness": {
+        "noUndeclaredVariables": "error"
+      },
+      "style": {
+        "noDescendingSpecificity": "off",
+        "useTemplate": "off"
+      },
+      "suspicious": {
+        "noVar": "error"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["src/js/**", "tests/playwright/**"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noConsole": "error"
+          }
+        }
+      }
+    }
+  ],
+  "assist": {
+    "actions": {
+      "source": {
+        "useSortedPackageJson": "on",
+        "useSortedProperties": "on"
+      }
+    }
+  }
+}

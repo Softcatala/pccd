@@ -144,17 +144,14 @@ function get_chart(string $type, array $data, string $label = '', string $x_titl
 /**
  * Groups data for stats.
  *
- * The key parameter specifies the key to group by.
- *
- * @param array<int|string, array<string, int>> $data The data array to group.
+ * @param array<array-key, int> $counts The counts to group.
  *
  * @return array<int|string, int> The grouped data.
  */
-function group_data_stats(array $data, string $key): array
+function group_data_stats(array $counts): array
 {
     $groups = [];
-    foreach ($data as $item) {
-        $count = $item[$key];
+    foreach ($counts as $count) {
         if ($count <= 10) {
             $group_key = (string) $count;
         } elseif ($count <= 14) {

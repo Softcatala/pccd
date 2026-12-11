@@ -19,8 +19,7 @@ $recurrences_by_variant = get_recurrences_by_variant($paremiotipus_input);
 $modisme_count = count($recurrences_by_variant);
 
 if ($modisme_count === 0) {
-    // Try to redirect (HTTP 301) to a valid paremiotipus page.
-    try_to_redirect_to_valid_paremiotipus_and_exit($paremiotipus_input);
+    try_to_redirect_to_valid_paremiotipus_and_exit_if_found($paremiotipus_input);
 
     // If no match could be found, return an HTTP 404 page.
     return_404_and_exit(input_paremiotipus: get_paremiotipus_best_match($paremiotipus_input));
@@ -54,7 +53,8 @@ $recurrences_count = 0;
 $rendered_variants = [];
 
 // Process each variant of the paremiotipus.
-foreach ($recurrences_by_variant as $modisme => $recurrences) {
+foreach ($recurrences_by_variant as $modisme_key => $recurrences) {
+    $modisme = (string) $modisme_key;
     $min_year_per_variant = YEAR_MAX;
     $prev_source_id = '';
     $variant_sources_count = 0;

@@ -34,11 +34,10 @@ input[type="search"] {
 select {
   width: 100%;
   padding-right: 2rem;
-  /* stylelint-disable property-no-vendor-prefix */
   -webkit-appearance: none;
-  /* stylelint-enable property-no-vendor-prefix */
   appearance: none;
-  background: #fff
+  background:
+    #fff
     url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiI+PHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNDk1MDU3IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS13aWR0aD0iMiIgZD0ibTIgNSA2IDYgNi02Ii8+PC9zdmc+")
     no-repeat right 0.75rem center / 0.75rem;
 
@@ -83,9 +82,7 @@ form[role="search"] ol {
 input[type="search"] {
   flex: 1 1 auto;
   min-width: 0;
-  /* stylelint-disable property-no-vendor-prefix */
   -webkit-appearance: textfield;
-  /* stylelint-enable property-no-vendor-prefix */
   appearance: textfield;
   background-clip: padding-box;
   border-right: none;

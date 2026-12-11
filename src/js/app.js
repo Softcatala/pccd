@@ -8,14 +8,13 @@
  */
 
 // Google Tag Manager code.
-/* eslint-disable no-undef, prefer-rest-params */
 window.dataLayer = window.dataLayer || [];
 const gtag = function () {
+  // biome-ignore lint/complexity/noArguments lint/correctness/noUndeclaredVariables: Google Tag Manager snippet
   dataLayer.push(arguments);
 };
 gtag("js", new Date());
 gtag("config", "G-CP42Y3NK1R");
-/* eslint-enable no-undef, prefer-rest-params */
 
 if (!localStorage.getItem("accept_cookies")) {
   const cookieBanner = document.createElement("div");

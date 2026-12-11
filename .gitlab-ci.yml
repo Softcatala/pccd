@@ -76,11 +76,12 @@ reset:
 # Run php-based code quality scripts
 check_php:
   stage: build
+  variables:
+    PSALM_THREADS: "1"
   parallel:
     matrix:
       - PHP_VERSION: "8.4"
-      - PHP_VERSION: "8.6-rc"
-        COMPOSER_IGNORE_PLATFORM_REQ: "php"
+      - PHP_VERSION: "8.6"
   image: php:${PHP_VERSION}-alpine
   before_script:
     - php --version
@@ -112,21 +113,7 @@ check_php:
   stage: build
   script:
     - npm ci --ignore-scripts --engine-strict
-    - npm run lint:assets
-    - npm run lint:case-sensitive-filenames
-    - npm run lint:css
-    - npm run lint:dockerfmt
-    - npm run lint:eslint
-    - npm run lint:eslint-redundancy
-    - npm run lint:gitlab-ci
-    - npm run lint:htmlhint-completeness
-    - npm run lint:htmlvalidate-redundancy
-    - npm run lint:ls
-    - npm run lint:markdown
-    - npm run lint:package-json
-    - npm run lint:prettier
-    - npm run lint:stylelint-redundancy
-    - npm run lint:xml
+    - npm run lint-node
     - npm run test:node
   allow_failure: true
 

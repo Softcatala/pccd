@@ -1,6 +1,7 @@
 #!/usr/bin/env node
+
 /**
- * Checks that the npm-based lint scripts run in the GitLab CI npm template.
+ * Checks that lint-node runs every npm-based lint script.
  *
  * (c) Pere Orga Esteve <pere@orga.cat>
  *
@@ -13,9 +14,7 @@ import path from "node:path";
 
 import packageJson from "../../package.json" with { type: "json" };
 
-const projectDirectory = process.cwd();
-const ciFile = fs.readFileSync(path.join(projectDirectory, ".gitlab-ci.yml"), "utf8");
-const npmLintJobName = ".check_npm_scripts";
+const projectDirectory = path.join(import.meta.dirname, "../..");
 
 const getPackageBinaries = (packageName) => {
   const packageFile = path.join(projectDirectory, "node_modules", packageName, "package.json");
@@ -43,35 +42,15 @@ const npmLintScripts = Object.entries(packageJson.scripts || {})
   })
   .map(([name]) => name);
 
-const ciLines = ciFile.split("\n");
-const templateStart = ciLines.indexOf(`${npmLintJobName}:`);
-if (templateStart === -1) {
-  console.error(`Could not find ${npmLintJobName} in .gitlab-ci.yml`);
-  process.exit(1);
-}
-
-const templateLines = [];
-for (const line of ciLines.slice(templateStart)) {
-  if (templateLines.length > 0 && /^\S/.test(line)) {
-    break;
-  }
-  templateLines.push(line);
-}
-
-const ciLintScripts = new Set(
-  templateLines
-    .join("\n")
-    .matchAll(/^\s+- npm run (lint:[a-z0-9-]+)\s*$/gmu)
-    .map((match) => match[1]),
-);
-const missingScripts = npmLintScripts.filter((script) => !ciLintScripts.has(script));
+const lintNodeCommands = new Set(packageJson.scripts["lint-node"].split("&&").map((command) => command.trim()));
+const missingScripts = npmLintScripts.filter((script) => !lintNodeCommands.has(`npm run ${script}`));
 
 if (missingScripts.length > 0) {
-  console.error(`These npm-based lint scripts are missing from ${npmLintJobName}:`);
+  console.error("These npm-based lint scripts are missing from lint-node:");
   for (const script of missingScripts) {
     console.error(`- ${script}`);
   }
   process.exit(1);
 }
 
-console.log(`All ${npmLintScripts.length} npm-based lint scripts run in ${npmLintJobName}`);
+console.log(`All ${npmLintScripts.length} npm-based lint scripts run in lint-node`);

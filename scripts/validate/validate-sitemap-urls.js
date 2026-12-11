@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+
 /**
  * Runs multiple tests in all URLs in sitemap.txt.
  *
@@ -10,16 +11,17 @@
  * source code in the file LICENSE.
  */
 
-import { appendFile, readFile, unlink, writeFile } from "node:fs/promises";
-import { HTMLHint } from "htmlhint";
-import { HtmlValidate } from "html-validate";
 import { exec } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { appendFile, readFile, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
-import { randomUUID } from "node:crypto";
-
-import htmlValidateConfig from "../../.htmlvalidate.json" with { type: "json" };
+import { HtmlValidate } from "html-validate";
+import htmlhintPkg from "htmlhint";
 import htmlhintConfig from "../../.htmlhintrc.json" with { type: "json" };
+import htmlValidateConfig from "../../.htmlvalidate.json" with { type: "json" };
+
+const { HTMLHint } = htmlhintPkg;
 
 process.loadEnvFile();
 if (!process.env.BASE_URL) {
@@ -103,7 +105,7 @@ const validateHtmlUrl = async (url, reportFiles) => {
       encoding: "utf8",
     });
   } catch (error) {
-    if (error.stderr && error.stderr.trim()) {
+    if (error.stderr?.trim()) {
       await appendFile(htmlErrorsFile, `\nError reported by tidy in ${localUrl}: ${error.stderr}\n`);
     }
   }

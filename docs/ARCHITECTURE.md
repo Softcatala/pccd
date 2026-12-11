@@ -45,7 +45,7 @@ The optimization pipeline resizes, quantizes, and compresses images, generating 
 
 ### Code Quality
 
-Standard tooling (PHPStan, Psalm, ESLint, Prettier, Stylelint, ShellCheck) enforces code quality.
+Standard tooling (PHPStan, Psalm, Biome, ShellCheck) enforces code quality.
 
 - **PHPStan custom rules** - Project-specific quality checks.
 - **Data integrity reports** - PHP exports database data to JSON, then Node.js scripts in `scripts/report-generation/` validate links, find duplicates, detect Unicode confusables and Catalan typography issues (e.g. ela geminada), and check asset integrity. These run offline via `npm run generate:reports`.
@@ -91,6 +91,14 @@ Pages render via output buffering. A single template (`src/templates/main.php`) 
 ### Data Access
 
 Database rows map to `readonly` data classes via `PDO::FETCH_CLASS`. Direct PDO usage provides full control over queries without ORM complexity.
+
+The connection sets `PDO::ATTR_STRINGIFY_FETCHES` and `PDO::ATTR_ORACLE_NULLS => PDO::NULL_TO_STRING`, so fetched values are always strings and `NULL` becomes an empty string.
+
+When PDO uses the first column as array keys, as in `PDO::FETCH_KEY_PAIR` and the variant query's `PDO::FETCH_GROUP`, PHP's usual key conversion applies even with `PDO::ATTR_STRINGIFY_FETCHES` enabled. The string `'123'` becomes the integer key `123`, while `'0123'` stays a string. Key-value lookups use `array<array-key, string>`. Cast a key back to string before comparing it strictly with text or passing it to a function that expects a string identifier. See the [PHP array key rules](https://www.php.net/manual/en/language.types.array.php).
+
+### Error Handling
+
+Web requests install global error handlers (`install_error_handlers()` in `src/common.php`). Uncaught exceptions and fatal errors are logged and rendered as the generic `docroot/500.html` page with HTTP 500. Unexpected failures should throw exceptions; `return_500_and_exit()` is reserved for the global handlers. Server-level error pages are not used for PHP-generated responses, so this handling lives in the application.
 
 ## Data Ingestion
 
